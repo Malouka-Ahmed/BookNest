@@ -10,6 +10,7 @@ import MyLibrary from './pages/MyLibrary';
 import Profile from './pages/Profile';
 import ProtectedRoute from './components/ProtectedRoute';
 import NotFound from './pages/NotFound';  
+import Stats from './pages/Stats';
 
 function App() {
   return (
@@ -26,6 +27,7 @@ function App() {
           <Route path="/library" element={<ProtectedRoute><MyLibrary /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
           <Route path="*" element={<NotFound />} />
+          <Route path="/stats" element={<ProtectedRoute><Stats /></ProtectedRoute>} />
         </Routes>
       </main>
 

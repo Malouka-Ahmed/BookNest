@@ -66,7 +66,7 @@ export default function MyLibrary() {
 
   return (
     <>
-      <Hero small title="My Library" subtitle="Everything you want to read, are reading, and have finished." image="/images/Library%20books.png" />
+      <Hero small title="My Library" subtitle="Everything you want to read, are reading, and have finished." image="/images/Library%20books.jpg" />
 
       <div className="container">
         {!loggedIn ? (

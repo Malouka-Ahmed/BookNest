@@ -13,7 +13,8 @@ export default function Navbar() {
         <nav className="navbar-links">
           <NavLink to="/">Home</NavLink>
           <NavLink to="/browse">Browse</NavLink>
-          {user && <NavLink to="/library">My Library</NavLink>}
+          <NavLink to="/stats">Stats</NavLink>
+          {user && <NavLink to="/library">My Library</NavLink>} 
           {user && <NavLink to="/profile">Profile</NavLink>}
         </nav>
 
