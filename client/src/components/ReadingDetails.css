@@ -1,0 +1,27 @@
+.reading-details {
+  margin-top: 1.2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+.rd-row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.rd-stars {
+  display: flex;
+  gap: 4px;
+}
+.rd-star {
+  background: none;
+  border: none;
+  font-size: 1.8rem;
+  color: var(--color-border);
+  cursor: pointer;
+  padding: 0;
+}
+.rd-star.on {
+  color: var(--color-accent);
+}
+.rd-ok { color: var(--color-success); }
+.rd-error { color: var(--color-danger); }

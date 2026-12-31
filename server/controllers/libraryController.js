@@ -106,3 +106,70 @@ exports.removeFromLibrary = async (req, res) => {
     res.status(500).json({ message: 'Server error', error: err.message });
   }
 };
+// PUT /api/library/:id/details  { startedAt, finishedAt, rating, review }
+exports.updateDetails = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!isValidId(id)) return res.status(400).json({ message: 'Invalid id' });
+
+    const item = await UserBook.findOne({ _id: id, user: req.userId });
+    if (!item) return res.status(404).json({ message: 'Library entry not found' });
+
+    const { startedAt, finishedAt, rating, review } = req.body;
+    const now = new Date();
+    const completed = item.status === 'completed';
+
+    // Returns a Date, null (cleared) or undefined (invalid)
+    const parseDate = (v) => {
+      if (v === null || v === '') return null;
+      const d = new Date(v);
+      return Number.isNaN(d.getTime()) ? undefined : d;
+    };
+
+    if (startedAt !== undefined) {
+      const d = parseDate(startedAt);
+      if (d === undefined || (d && d > now)) {
+        return res.status(400).json({ message: 'Start date is not valid' });
+      }
+      item.startedAt = d || undefined;
+    }
+
+    if (finishedAt !== undefined) {
+      if (!completed) return res.status(400).json({ message: 'Only finished books have a finish date' });
+      const d = parseDate(finishedAt);
+      if (!d || d > now) return res.status(400).json({ message: 'Finish date is not valid' });
+      item.finishedAt = d;
+    }
+
+    if (item.startedAt && item.finishedAt && item.finishedAt < item.startedAt) {
+      return res.status(400).json({ message: 'Finish date cannot be before the start date' });
+    }
+
+    if (rating !== undefined) {
+      if (!completed) return res.status(400).json({ message: 'You can only rate finished books' });
+      if (rating === null || rating === '') {
+        item.rating = undefined;
+      } else {
+        const n = Number(rating);
+        if (!Number.isInteger(n) || n < 1 || n > 5) {
+          return res.status(400).json({ message: 'Rating must be a whole number from 1 to 5' });
+        }
+        item.rating = n;
+      }
+    }
+
+    if (review !== undefined) {
+      if (!completed) return res.status(400).json({ message: 'You can only review finished books' });
+      if (typeof review !== 'string' || review.length > 2000) {
+        return res.status(400).json({ message: 'Review must be text of up to 2000 characters' });
+      }
+      item.review = review.trim() || undefined;
+    }
+
+    await item.save();
+    await item.populate('book');
+    res.json(item);
+  } catch (err) {
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+};
