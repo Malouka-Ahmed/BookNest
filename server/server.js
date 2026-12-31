@@ -16,6 +16,7 @@ app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/users', require('./routes/userRoutes'));
 app.use('/api/books', require('./routes/bookRoutes'));
 app.use('/api/library', require('./routes/libraryRoutes'));
+app.use('/api/stats', require('./routes/statsRoutes'));
 app.get('/api/health', (req, res) => {
   res.json({ status: 'BookNest server is running' });
 });
