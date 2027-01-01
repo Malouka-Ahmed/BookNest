@@ -62,3 +62,7 @@
   flex-direction: column;
   gap: 0.4rem;
 }
+.book-card {
+  min-width: 0;      /* lets grid cells shrink instead of growing with their content */
+  overflow: hidden;  /* nothing can spill into the next card */
+}

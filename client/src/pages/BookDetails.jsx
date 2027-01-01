@@ -51,7 +51,7 @@ export default function BookDetails() {
                 e.currentTarget.onerror = null;
                 e.currentTarget.src = PLACEHOLDER;
               }}
-              style={{ width: 240, borderRadius: 8 }}
+              style={{ width: 240, height: 'auto', alignSelf: 'flex-start', borderRadius: 8 }}
             />
             <div style={{ flex: 1, minWidth: 240 }}>
               <h2>{book.title}</h2>

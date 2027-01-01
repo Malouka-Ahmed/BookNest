@@ -17,7 +17,9 @@ export default function ReadingDetails({ entry, onSaved }) {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [hover, setHover] = useState(0);
   const today = new Date().toISOString().slice(0, 10);
+  const shown = hover || form.rating; // what the stars display: hover preview, else saved value
 
   if (entry.status === 'want-to-read') return null;
 
@@ -66,18 +68,29 @@ export default function ReadingDetails({ entry, onSaved }) {
 
       {completed && (
         <>
-          <div className="form-group">
-            <label>Your rating</label>
-            <div className="rd-stars" role="radiogroup" aria-label="Rating">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <button key={n} type="button" role="radio" aria-checked={form.rating === n}
-                  aria-label={`${n} star${n > 1 ? 's' : ''}`}
-                  className={n <= form.rating ? 'rd-star on' : 'rd-star'}
-                  onClick={() => set('rating', form.rating === n ? 0 : n)}>
-                  ★
-                </button>
-              ))}
+            <div className="form-group">
+            <label>Your rating {shown > 0 && <strong>({shown} / 5)</strong>}</label>
+            <div className="rd-stars" role="group" aria-label="Rating" onMouseLeave={() => setHover(0)}>
+              {[1, 2, 3, 4, 5].map((n) => {
+                const fill = Math.max(0, Math.min(1, shown - (n - 1))) * 100;
+                return (
+                  <span key={n} className="rd-star" style={{ '--fill': `${fill}%` }}>
+                    ★
+                    <button type="button" className="rd-half rd-left" aria-label={`${n - 0.5} stars`}
+                      onMouseEnter={() => setHover(n - 0.5)}
+                      onFocus={() => setHover(n - 0.5)}
+                      onBlur={() => setHover(0)}
+                      onClick={() => set('rating', form.rating === n - 0.5 ? 0 : n - 0.5)} />
+                    <button type="button" className="rd-half rd-right" aria-label={`${n} stars`}
+                      onMouseEnter={() => setHover(n)}
+                      onFocus={() => setHover(n)}
+                      onBlur={() => setHover(0)}
+                      onClick={() => set('rating', form.rating === n ? 0 : n)} />
+                  </span>
+                );
+              })}
             </div>
+            <small className="rd-hint">Hover to preview, click to set. Click the same spot again to clear.</small>
           </div>
 
           <div className="form-group">

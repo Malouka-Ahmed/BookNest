@@ -11,7 +11,7 @@ const userBookSchema = new mongoose.Schema(
     status: { type: String, enum: STATUSES, default: 'want-to-read' },
     startedAt: { type: Date },
     finishedAt: { type: Date },
-    rating: { type: Number, min: 1, max: 5 },
+    rating: { type: Number, min: 0.5, max: 5 },
     review: { type: String, trim: true, maxlength: 2000 },
   },
   { timestamps: true }

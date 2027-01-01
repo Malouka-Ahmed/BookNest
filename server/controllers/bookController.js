@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const Book = require('../models/Book');
+const UserBook = require('../models/UserBook');
 
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -78,6 +79,43 @@ exports.getBookById = async (req, res) => {
     const book = await Book.findById(req.params.id);
     if (!book) return res.status(404).json({ message: 'Book not found' });
     res.json(book);
+  } catch (err) {
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+};
+// GET /api/books/:id/reviews  (reader ratings and reviews)
+exports.getReviews = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: 'Invalid book id' });
+    }
+    const bookId = new mongoose.Types.ObjectId(id);
+
+    const [reviews, summary] = await Promise.all([
+      UserBook.find({ book: bookId, review: { $exists: true, $ne: '' } })
+        .populate('user', 'name')
+        .sort({ updatedAt: -1 })
+        .limit(50),
+      UserBook.aggregate([
+        { $match: { book: bookId, rating: { $exists: true } } },
+        { $group: { _id: null, average: { $avg: '$rating' }, count: { $sum: 1 } } },
+      ]),
+    ]);
+
+    res.json({
+      average: summary[0] ? Math.round(summary[0].average * 10) / 10 : 0,
+      count: summary[0]?.count || 0,
+      reviews: reviews
+        .filter((r) => r.user)
+        .map((r) => ({
+          _id: r._id,
+          name: r.user.name,
+          rating: r.rating || null,
+          review: r.review,
+          date: r.finishedAt || r.updatedAt,
+        })),
+    });
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message });
   }

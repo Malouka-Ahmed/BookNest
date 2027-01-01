@@ -151,8 +151,8 @@ exports.updateDetails = async (req, res) => {
         item.rating = undefined;
       } else {
         const n = Number(rating);
-        if (!Number.isInteger(n) || n < 1 || n > 5) {
-          return res.status(400).json({ message: 'Rating must be a whole number from 1 to 5' });
+        if (!(n >= 0.5 && n <= 5) || (n * 4) % 1 !== 0) {
+          return res.status(400).json({ message: 'Rating must be from 0.5 to 5, in steps of 0.25' });
         }
         item.rating = n;
       }
