@@ -1,0 +1,14 @@
+.wishlist-empty { text-align: center; padding: 2.5rem 1rem; }
+.wishlist-empty h2 { margin-top: 0; }
+.wishlist-remove {
+  width: 100%;
+  padding: 0.45rem;
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--color-danger);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.wishlist-remove:hover { background: #fbeeea; }

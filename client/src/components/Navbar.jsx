@@ -14,6 +14,7 @@ export default function Navbar() {
           <NavLink to="/">Home</NavLink>
           <NavLink to="/browse">Browse</NavLink>
           <NavLink to="/stats">Stats</NavLink>
+          <NavLink to="/wishlist">Wishlist</NavLink>
           {user && <NavLink to="/library">My Library</NavLink>} 
           {user && <NavLink to="/profile">Profile</NavLink>}
         </nav>
