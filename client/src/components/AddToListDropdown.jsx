@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiFetch, getToken, STATUSES } from '../api';
 import './AddToListDropdown.css';
+import ReadingDetails from './ReadingDetails';
 
 // "Add to list" control for the Book Details page.
 // - not on a list yet  -> POST /api/library
@@ -93,6 +94,9 @@ export default function AddToListDropdown({ bookId }) {
           </>
         )}
       </p>
+      {entry && (
+        <ReadingDetails key={`${entry._id}-${entry.status}`} entry={entry} onSaved={setEntry} />
+      )}
     </div>
   );
 }

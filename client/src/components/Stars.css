@@ -1,0 +1,8 @@
+.stars { display: inline-flex; letter-spacing: 2px; }
+.star {
+  background: linear-gradient(90deg, var(--color-accent) var(--fill), var(--color-border) var(--fill));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}   

@@ -5,6 +5,7 @@ import Hero from '../components/Hero';
 import BookCard from '../components/BookCard';
 import '../components/BookCard.css';
 import './MyLibrary.css';
+import ActivitySummary from '../components/ActivitySummary';
 
 const EMPTY_TEXT = {
   'want-to-read': 'Nothing on your Want to Read list yet.',
@@ -109,6 +110,7 @@ export default function MyLibrary() {
                 <div className="book-grid">
                   {visible.map((item) => (
                     <BookCard key={item._id} book={item.book}>
+                      <ActivitySummary item={item} />
                       <select
                         aria-label={`Move ${item.book.title} to another list`}
                         className="library-move"

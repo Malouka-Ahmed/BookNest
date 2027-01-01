@@ -1,0 +1,6 @@
+.reviews { margin-top: 2rem; }
+.review { margin-bottom: 0.8rem; }
+.review p { margin: 0.4rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.review-head { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.review-stars { color: var(--color-accent); letter-spacing: 2px; }
+.muted { color: var(--color-text-muted); }

@@ -6,6 +6,7 @@ const {
   getEntryForBook,
   addToLibrary,
   updateStatus,
+  updateDetails,
   removeFromLibrary,
 } = require('../controllers/libraryController');
 
@@ -16,6 +17,7 @@ router.get('/', getLibrary);
 router.get('/book/:bookId', getEntryForBook);
 router.post('/', addToLibrary);
 router.put('/:id', updateStatus);
+router.put('/:id/details', updateDetails);
 router.delete('/:id', removeFromLibrary);
 
 module.exports = router;

@@ -1,0 +1,42 @@
+.reading-details {
+  margin-top: 1.2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+.rd-row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.rd-stars { display: flex; gap: 6px; }
+.rd-star {
+  position: relative;
+  font-size: 2.8rem;
+  line-height: 1;
+  background: linear-gradient(90deg, var(--color-accent) var(--fill), var(--color-border) var(--fill));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  transition: transform 0.12s ease;
+}
+.rd-star:hover { transform: scale(1.12); }
+.rd-half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.rd-left { left: 0; }
+.rd-right { right: 0; }
+.rd-hint { color: var(--color-text-muted); }
+.rd-ok { color: var(--color-success); }
+.rd-error { color: var(--color-danger); }
+.reading-details textarea {
+  width: 100%;
+  resize: vertical;
+}
