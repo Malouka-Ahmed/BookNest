@@ -1,0 +1,13 @@
+.wish-btn {
+  padding: 0.5rem 1rem;
+  margin-bottom: 0.8rem;
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--color-danger);
+  font: inherit;
+  cursor: pointer;
+}
+.wish-btn:hover { background: #fbeeea; }
+.wish-btn.on { background: var(--color-danger); color: #fff; }
+.wish-error { color: var(--color-danger); margin: 0 0 0.6rem; }

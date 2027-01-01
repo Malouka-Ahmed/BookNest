@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import Hero from '../components/Hero';
 import AddToListDropdown from '../components/AddToListDropdown';
+import WishlistButton from '../components/WishlistButton';
 
 const API = '/api';
 const PLACEHOLDER = '/placeholder-cover.png';
@@ -66,7 +67,7 @@ export default function BookDetails() {
               {book.pages && <p><strong>Pages:</strong> {book.pages}</p>}
               {book.publishedYear && <p><strong>Published:</strong> {book.publishedYear}</p>}
               <p>{book.description}</p>
-
+              <WishlistButton bookId={book._id} />
               <AddToListDropdown bookId={book._id} />
             </div>
           </div>
