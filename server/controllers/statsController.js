@@ -13,7 +13,7 @@ exports.getStats = async (req, res) => {
     const end = new Date(Date.UTC(year + 1, 0, 1));
     const completedMatch = { user: userId, status: 'completed', finishedAt: { $gte: start, $lt: end } };
 
-    const [perMonthRaw, genresRaw, pagesRaw, statusRaw, goal] = await Promise.all([
+    const [perMonthRaw, genresRaw, pagesRaw, statusRaw, goal, ratingsRaw, daysRaw] = await Promise.all([
       UserBook.aggregate([
         { $match: completedMatch },
         { $group: { _id: { $month: '$finishedAt' }, count: { $sum: 1 } } },
@@ -24,7 +24,7 @@ exports.getStats = async (req, res) => {
         { $unwind: '$book' },
         { $group: { _id: '$book.genre', count: { $sum: 1 } } },
         { $sort: { count: -1 } },
-        { $limit: 5 },
+        { $limit: 6 },
       ]),
       UserBook.aggregate([
         { $match: completedMatch },
@@ -37,6 +37,19 @@ exports.getStats = async (req, res) => {
         { $group: { _id: '$status', count: { $sum: 1 } } },
       ]),
       ReadingGoal.findOne({ user: req.userId, year }),
+            UserBook.aggregate([
+        { $match: { ...completedMatch, rating: { $exists: true, $ne: null } } },
+        { $group: { _id: '$rating', count: { $sum: 1 } } },
+      ]),
+      UserBook.aggregate([
+        { $match: { ...completedMatch, startedAt: { $exists: true, $ne: null } } },
+        {
+          $group: {
+            _id: null,
+            avg: { $avg: { $divide: [{ $subtract: ['$finishedAt', '$startedAt'] }, 86400000] } },
+          },
+        },
+      ]),
     ]);
 
     const perMonth = Array(12).fill(0);
@@ -48,6 +61,16 @@ exports.getStats = async (req, res) => {
       if (s._id === 'completed') statusCounts.completed = s.count;
       if (s._id === 'want-to-read') statusCounts.wantToRead = s.count;
     });
+        // Ratings grouped into half-star buckets: index 0 = 0.5 stars ... index 9 = 5 stars
+    const ratingDist = Array(10).fill(0);
+    let ratingSum = 0;
+    let ratingCount = 0;
+    ratingsRaw.forEach((r) => {
+      const idx = Math.min(9, Math.max(0, Math.round(r._id * 2) - 1));
+      ratingDist[idx] += r.count;
+      ratingSum += r._id * r.count;
+      ratingCount += r.count;
+    });
 
     res.json({
       year,
@@ -57,6 +80,9 @@ exports.getStats = async (req, res) => {
       topGenres: genresRaw.map((g) => ({ genre: g._id, count: g.count })),
       statusCounts,
       goal: goal ? { year: goal.year, target: goal.target } : null,
+      avgRating: ratingCount ? Math.round((ratingSum / ratingCount) * 100) / 100 : 0,
+      avgDays: daysRaw[0] ? Math.round(daysRaw[0].avg * 10) / 10 : 0,
+      ratingDist,
     });
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message });
