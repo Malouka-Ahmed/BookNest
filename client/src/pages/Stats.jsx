@@ -4,6 +4,7 @@ import Hero from '../components/Hero';
 import Loading from '../components/Loading';
 import ErrorMessage from '../components/ErrorMessage';
 import './Stats.css';
+import DonutChart from '../components/DonutChart';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -47,6 +48,7 @@ export default function Stats() {
   const goal = ready ? stats.goal : null;
   const pct = goal ? Math.min(100, Math.round((stats.completed / goal.target) * 100)) : 0;
   const maxMonth = ready ? Math.max(1, ...stats.perMonth) : 1;
+  const maxRating = ready ? Math.max(1, ...stats.ratingDist) : 1;
 
   return (
     <>
@@ -96,8 +98,8 @@ export default function Stats() {
             <div className="stats-grid">
               <div className="card stat"><h2>{stats.completed}</h2><p>Books finished in {year}</p></div>
               <div className="card stat"><h2>{stats.pages}</h2><p>Pages read</p></div>
-              <div className="card stat"><h2>{stats.statusCounts.reading}</h2><p>Reading now</p></div>
-              <div className="card stat"><h2>{stats.statusCounts.wantToRead}</h2><p>Want to read</p></div>
+              <div className="card stat"><h2>{stats.avgRating ? stats.avgRating.toFixed(1) : '–'}</h2><p>Average rating</p></div>
+              <div className="card stat"><h2>{stats.avgDays ? Math.round(stats.avgDays) : '–'}</h2><p>Days per book (average)</p></div>
             </div>
 
             <div className="card">
@@ -113,16 +115,41 @@ export default function Stats() {
               </div>
             </div>
 
+                        <div className="charts-row">
+              <div className="card">
+                <h3>Genres finished in {year}</h3>
+                <DonutChart
+                  centerLabel="books"
+                  data={stats.topGenres.map((g) => ({ label: g.genre, value: g.count }))}
+                />
+              </div>
+              <div className="card">
+                <h3>Your whole library</h3>
+                <DonutChart
+                  centerLabel="books"
+                  data={[
+                    { label: 'Reading', value: stats.statusCounts.reading },
+                    { label: 'Completed', value: stats.statusCounts.completed },
+                    { label: 'Want to read', value: stats.statusCounts.wantToRead },
+                  ]}
+                />
+              </div>
+            </div>
+
             <div className="card" style={{ marginTop: '1rem' }}>
-              <h3>Top genres</h3>
-              {stats.topGenres.length === 0 ? (
-                <p className="muted">Finish a book this year to see your favorite genres.</p>
+              <h3>How you rate your books ({year})</h3>
+              {stats.ratingDist.every((c) => c === 0) ? (
+                <p className="muted">Rate a finished book to see your rating pattern.</p>
               ) : (
-                <ul className="genre-list">
-                  {stats.topGenres.map((g) => (
-                    <li key={g.genre}><span>{g.genre}</span><strong>{g.count}</strong></li>
+                <div className="month-chart">
+                  {stats.ratingDist.map((count, i) => (
+                    <div key={i} className="month-col">
+                      <span className="month-count">{count || ''}</span>
+                      <div className="month-bar" style={{ height: `${(count / maxRating) * 100}%` }} />
+                      <span className="month-label">{(i + 1) / 2}★</span>
+                    </div>
                   ))}
-                </ul>
+                </div>
               )}
             </div>
           </>
